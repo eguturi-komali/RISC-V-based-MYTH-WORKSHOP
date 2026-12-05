@@ -1,0 +1,47 @@
+RISC-V MYTH Workshop - C and Assembly Simulation
+
+This repository contains lab work for compiling and simulating a C program (1to9_custom.c) with custom RISC-V assembly (load.S) using both the Spike RISC-V ISA simulator and the PicoRV32 Verilog CPU testbench.
+
+Prerequisites
+- RISC-V GNU Toolchain (riscv64-unknown-elf-gcc, riscv64-unknown-elf-objcopy)
+- Spike RISC-V ISA Simulator (spike, pk)
+- Icarus Verilog (iverilog, vvp)
+- Python 3 (for hex8tohex32.py)
+
+Files
+- 1to9_custom.c : C program computing the sum of numbers from 1 to 9.
+- load.S : RISC-V assembly routine.
+- syscalls.c : System call stubs for bare-metal/PicoRV32 execution.
+- start.S / start.ld / riscv.ld : Startup code and linker scripts.
+- picorv32.v : PicoRV32 RISC-V CPU Verilog implementation.
+- testbench.v : Verilog testbench for PicoRV32.
+- hex8tohex32.py : Converts 8-bit hex to 32-bit hex format.
+- rv32im.sh : Automation script to compile firmware and run the Verilog simulation.
+
+1. Running on Spike (RV64I)
+
+Navigate to the labs directory:
+cd ~/riscv_workshop_collaterals/labs
+
+Compile the C and assembly files:
+riscv64-unknown-elf-gcc -Ofast -mabi=lp64 -march=rv64i -o 1to9_custom.o 1to9_custom.c load.S
+
+Run the compiled binary on Spike:
+spike pk 1to9_custom.o
+
+Expected Output:
+bbl loader
+Sum of number from 1 to 9 is 45
+
+2. Running on PicoRV32 Verilog Simulation (RV32IM)
+
+Make the automation script executable (only needed once):
+chmod +x rv32im.sh
+
+Run the script:
+./rv32im.sh
+
+This script will:
+1. Compile 1to9_custom.c, load.S, and syscalls.c for rv32im.
+2. Link and convert the ELF binaries into firmware32.hex.
+3. Compile testbench.v and picorv32.v using iverilog and run the simulation with vvp.
